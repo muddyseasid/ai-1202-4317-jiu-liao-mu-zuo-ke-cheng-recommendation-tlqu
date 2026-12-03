@@ -5,14 +5,19 @@ def compile_result(frame, query, retrieved, decided):
     labels = Counter()
     response = []
     exposures = 0
+    backfill = decided.review.get('practice_seat',{}).get('backfill',{})
+    hold_vacancies = backfill.get('mode') == 'leave_empty'
     for decision in (*decided.allowed,*decided.withheld):
         exposures += 1
         if not decision.eligible:
             labels[decision.reason] += 1
         elif len(response) < frame.size:
+            position = decision.details.get('roster_rank') if hold_vacancies else len(response)+1
+            if position is None or position > frame.size:
+                continue
             details, evidence = decision.hit.row, decision.hit
             row = {attr:details[attr] for attr in ('key','label','revision','group')}
-            row.update(until=details['closes'],rank=len(response)+1)
+            row.update(until=details['closes'],rank=position)
             row.update(reason=decision.reason,score=round(decision.value,6),details={**decision.details})
             row['sources'] = list(evidence.routes)
             row['matched'] = list(evidence.overlap)

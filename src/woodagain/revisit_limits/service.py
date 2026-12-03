@@ -32,4 +32,4 @@ def decide(retrieval, live, frame, intent):
     allowed = tuple(replace(entry,details={**entry.details,**reuse_workbench(entry.hit,requirements,frame)})
                     for entry in evaluated if entry.eligible)
     withheld = tuple(entry for entry in evaluated if not entry.eligible)
-    return ServiceResult(retrieval.edition, live.sequence, allowed, withheld, course_disposition(requirements,allowed,withheld))
+    return ServiceResult(retrieval.edition, live.sequence, allowed, withheld, course_disposition(requirements,allowed,withheld,frame.size))

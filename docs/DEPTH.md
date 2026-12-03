@@ -28,5 +28,7 @@
 | TRAP-50 | 两条召回路径分数级差过大 | 采用秩融合，缩放后排序一致 | `src/woodagain/course_search/postings.py` | `tests/test_recall.py::TestRecall::test_rank_fusion_is_invariant_under_channel_scaling` |
 | TRAP-53 | 同批次其余请求有不同长度 | 按请求独立构造和裁决候选 | `src/woodagain/workshop_card/service.py` | `tests/test_receipt.py::TestReceipt::test_mixed_batch_matches_single_request` |
 | TRAP-54 | 词典更新时旧检索条目被复用 | 联动更新各阶段版本与输入指纹 | `src/woodagain/semester_editions/service.py` | `tests/test_receipt.py::TestReceipt::test_revision_invalidates_every_stage_and_returns_from_new_process` |
+| TRAP-56 | 讲师轮转把低契合尾课排在对口班前 | 轮转只在相关度带宽内换位，高相关班次不被挤掉 | `src/woodagain/revisit_limits/limits_rules.py` | `tests/test_policy.py::TestRotation::test_rotation_band_keeps_low_fit_tail_behind_matched_sessions` |
+| TRAP-57 | 班次满员时补位方式不明 | 按 `backfill` 配置留空或顺延，并在裁决汇总标明变动 | `src/woodagain/revisit_limits/limits_rules.py`、`src/woodagain/workshop_card/present.py` | `tests/test_policy.py::TestRotation::test_capacity_vacancy_follows_backfill_configuration` |
 
 变动的完整示例在 `sample_data/class-catalog.json`。依次执行登记、发布、正常查询、线上事件、退化查询、增量发布及回滚，由 `demo` 在独立台账重放。

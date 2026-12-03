@@ -32,13 +32,17 @@ class ReuseProfile:
     hours: int
     frequency_cap: int
     profile: str
+    backfill: str = 'defer'
 
     @classmethod
     def read(cls, values):
-        supported = {'frequency_cap', 'hours', 'locale', 'materials', 'profile', 'skill', 'tools'}
+        supported = {'backfill', 'frequency_cap', 'hours', 'locale', 'materials', 'profile', 'skill', 'tools'}
         unknown = sorted(values.keys() - supported)
         if unknown:
             raise Problem('UNKNOWN_QUERY_FACT', unknown[0])
+        mode = text(values.get('backfill', 'defer'), 'backfill')
+        if mode not in ('defer', 'leave_empty'):
+            raise Problem('UNKNOWN_BACKFILL_MODE', 'backfill')
         parsed = cls(
             materials=words(values.get('materials'), 'materials'),
             tools=words(values.get('tools'), 'tools'),
@@ -46,5 +50,6 @@ class ReuseProfile:
             hours=integer(values.get('hours'), 'hours'),
             frequency_cap=integer(values.get('frequency_cap'), 'frequency_cap', 1, 20),
             profile=text(values.get('profile'), 'profile'),
+            backfill=mode,
         )
         return parsed
